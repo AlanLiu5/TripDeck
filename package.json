@@ -1,0 +1,29 @@
+{
+  "name": "tripdeck-anna",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=./ --outDir bundle",
+    "validate": "anna-app validate",
+    "test": "node --test tests/*.test.js",
+    "anna": "PATH=\"$PWD/.tools/bin:$PATH\" anna-app dev --slug tripdeck-lyk --llm-app-slug tripdeck-lyk --port 5181",
+    "mock": "PATH=\"$PWD/.tools/bin:$PATH\" anna-app dev --slug tripdeck-lyk --port 5182 --mock-llm tests/response.jsonl",
+    "preview": "vite preview --outDir bundle --host 127.0.0.1"
+  },
+  "dependencies": {
+    "docx": "^9.17.0",
+    "jsonrepair": "^3.15.0",
+    "jspdf": "^4.2.1",
+    "lucide": "^1.94.0",
+    "pptxgenjs": "^4.0.1"
+  },
+  "devDependencies": {
+    "@anna-ai/cli": "^0.1.77",
+    "jszip": "^3.10.2",
+    "playwright": "1.56",
+    "prettier": "^3.10.3",
+    "vite": "^7.3.8"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": 4,
+  "required_executas": [],
+  "optional_executas": [],
+  "system_prompt_addendum": "TripDeck generates editable travel presentations. Open the main view for travel slide requests.",
+  "tags": ["travel", "pptx", "planning"],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "旅绘 TripDeck",
+        "default": true,
+        "entry": "index.html",
+        "min_size": {
+          "w": 360,
+          "h": 560
+        },
+        "default_size": {
+          "w": 1180,
+          "h": 804
+        },
+        "resizable": true,
+        "movable": true,
+        "single_instance": true
+      }
+    ],
+    "csp_overrides": {
+      "script-src": ["'self'"]
+    },
+    "state_merge": "last_writer_wins"
+  }
+}

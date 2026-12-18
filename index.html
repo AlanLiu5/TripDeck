@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="./src/mark.svg" />
+    <title>旅绘 TripDeck · AI 旅行演示文稿</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="./src/mark.svg" alt="" />TripDeck <small>旅绘</small>
+      </div>
+      <div class="tools">
+        <span id="status">正在连接</span>
+        <button id="copy"><i data-lucide="copy"></i>复制行程</button>
+        <div class="menu">
+          <button id="export" class="primary" aria-expanded="false">
+            <i data-lucide="download"></i>导出<i data-lucide="chevron-down"></i>
+          </button>
+          <div id="types" hidden>
+            <button data-type="pptx">PowerPoint <small>.pptx</small></button>
+            <button data-type="pdf">PDF <small>.pdf</small></button>
+            <button data-type="docx">Word <small>.docx</small></button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <div class="kicker"><i data-lucide="orbit"></i>TRAVEL STUDIO</div>
+        <h1>下一站，去哪里？</h1>
+        <p>描述旅行想法，生成可编辑的演示文稿。</p>
+        <div id="tabs">
+          <button class="active">新建行程</button><button>调整当前行程</button>
+        </div>
+        <div class="prompt">
+          <textarea
+            aria-label="旅行需求"
+            id="prompt"
+            maxlength="1200"
+          ></textarea>
+          <div class="row">
+            <button id="example">
+              <i data-lucide="lightbulb"></i> 填入示例</button
+            ><small id="length"></small>
+          </div>
+        </div>
+        <button id="generate" class="primary">
+          <i data-lucide="sparkles"></i><span>生成旅行 PPT</span><kbd>⌘ ↵</kbd>
+        </button>
+        <p id="notice" role="status"></p>
+        <hr />
+        <div class="row">
+          <h3>视觉主题</h3>
+          <small id="themeName"></small>
+        </div>
+        <div id="themes"></div>
+      </aside>
+      <section>
+        <div class="row top">
+          <div>
+            <div class="doc">
+              <i data-lucide="layers"></i>
+              <h2 id="title"></h2>
+              <small id="origin">示例行程</small>
+            </div>
+          </div>
+          <div class="tools">
+            <button
+              id="undo"
+              aria-label="撤销行程修改"
+              title="撤销行程修改"
+              disabled
+            >
+              <i data-lucide="undo-2"></i></button
+            ><button id="edit"><i data-lucide="pencil-line"></i>编辑本页</button
+            ><button id="play" aria-label="放大预览">
+              <i data-lucide="maximize-2"></i>
+            </button>
+          </div>
+        </div>
+        <div class="stage">
+          <img id="page" alt="演示文稿预览" />
+          <div id="loading" hidden>
+            <i data-lucide="orbit"></i> 正在编排行程…
+          </div>
+        </div>
+        <div class="row nav">
+          <div class="meta">
+            <span id="label"></span><small id="details"></small>
+          </div>
+          <div class="tools">
+            <button id="prev" aria-label="上一页">
+              <i data-lucide="chevron-left"></i></button
+            ><span id="count"></span
+            ><button id="next" aria-label="下一页">
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div id="strip"></div>
+      </section>
+    </main>
+    <dialog id="dialog">
+      <form id="form">
+        <div class="row">
+          <h2 id="dialogTitle"></h2>
+          <button type="button" id="close" aria-label="关闭">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div id="inputs"></div>
+        <p id="error"></p>
+        <button id="save" class="primary">保存修改</button>
+      </form>
+    </dialog>
+    <dialog id="viewer">
+      <img alt="大图预览" />
+      <div class="tools">
+        <button id="back">上一页</button><button id="exit">退出预览</button
+        ><button id="forward">下一页</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
