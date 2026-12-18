@@ -609,3 +609,264 @@ label textarea,
     transition: none !important;
   }
 }
+#home {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 680;
+}
+#sky,
+.homeOnly,
+.landing :is(section, #tabs, #copy, .menu, aside > hr, aside > .row, #themes) {
+  display: none;
+}
+.landing {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(#0a0b17, #151832 60%, #19182f);
+}
+.landing #sky {
+  display: block;
+  position: absolute;
+  z-index: -2;
+  inset: auto 0 0;
+  width: 100%;
+  height: 82%;
+  object-fit: fill;
+  mask-image: linear-gradient(transparent, #000 50%);
+  opacity: 0.88;
+}
+.landing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 48% 38%, #2b235865, transparent 68%),
+    linear-gradient(#0c0d1b22, #090a1700 65%, #08091570);
+}
+.landing header {
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+}
+.landing main {
+  display: block;
+  width: min(760px, 100%);
+  padding: clamp(38px, 10vh, 144px) 24px 100px;
+}
+.landing aside {
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  text-align: center;
+  animation: rise 0.45s ease-out;
+}
+.landing .kicker {
+  justify-content: center;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: #ccc3ff;
+}
+.landing h1 {
+  font-size: clamp(34px, 5vw, 68px);
+  font-weight: 660;
+  letter-spacing: -0.04em;
+  margin: 16px 0 12px;
+  background: linear-gradient(130deg, #fff 30%, #c1b8ff 85%);
+  color: transparent;
+  background-clip: text;
+  padding-left: 0.5em;
+}
+.landing h1 + p {
+  font-size: clamp(13px, 1.4vw, 17px);
+  color: #d1cfe0;
+}
+.landing .composer {
+  position: relative;
+  margin: 34px auto 0;
+  text-align: left;
+}
+.landing .prompt {
+  background: linear-gradient(125deg, #252439eb, #121321eb);
+  border: 1px solid #ffffff36;
+  border-radius: 24px;
+  box-shadow:
+    0 24px 80px #0b071f55,
+    inset 0 1px #ffffff12;
+  padding: 24px;
+  backdrop-filter: blur(22px);
+}
+.landing .prompt:focus-within {
+  border-color: #c2baffae;
+  box-shadow:
+    0 0 0 4px #d5beff13,
+    0 25px 88px #100c2f77;
+}
+.landing #prompt {
+  min-height: 98px;
+  resize: vertical;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.landing #prompt::placeholder {
+  color: #a8a6b9;
+}
+.landing .prompt .row {
+  justify-content: start;
+  gap: 16px;
+  min-height: 39px;
+}
+.landing #generate {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: auto;
+  padding: 13px 65px 13px 19px;
+  border-radius: 13px;
+}
+.landing .homeOnly {
+  display: flex;
+}
+.landing #ideas {
+  gap: 10px;
+  justify-content: center;
+  margin: 24px 0 0;
+  flex-wrap: wrap;
+}
+#ideas button,
+#resume {
+  border-radius: 20px;
+  background: #14132261;
+  border-color: #ffffff36;
+  color: #f9f7ff;
+  padding: 8px 16px;
+  backdrop-filter: blur(8px);
+}
+#ideas button:hover,
+#resume:hover {
+  background: #342b56c9;
+}
+.landing #notice {
+  color: #ece9ff;
+  text-shadow: 0 1px 5px #1c173d;
+  margin-top: 18px;
+  font-size: 13px;
+}
+#journey:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #100e20cd;
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+#journey strong {
+  font-size: 22px;
+}
+.flight {
+  width: 90px;
+  height: 90px;
+  border: 1px dashed #d1c6ff66;
+  border-radius: 50%;
+  animation: spin 5s linear infinite;
+  margin-bottom: 22px;
+  box-shadow:
+    0 0 40px #aa90fe24,
+    inset 0 0 30px #aa90fe24;
+}
+.flight svg {
+  width: 28px;
+  height: 28px;
+  color: #c9bdff;
+  fill: #6b52c6;
+  transform: translateY(-3px) rotate(12deg);
+}
+.top > div:first-child,
+.doc,
+h2 {
+  min-width: 0;
+}
+.doc {
+  flex-wrap: wrap;
+}
+#strip {
+  max-width: 100%;
+}
+#strip button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1000px) {
+  .landing #generate {
+    padding: 13px 18px;
+  }
+}
+@media (max-width: 600px) {
+  .landing main {
+    padding: 8vh 16px 80px;
+  }
+  .landing .prompt {
+    padding: 17px;
+  }
+  .landing #prompt {
+    min-height: 136px;
+  }
+  .landing #generate {
+    right: 12px;
+    bottom: 14px;
+    padding: 11px 13px;
+    font-size: 13px;
+  }
+  .landing #length,
+  #details {
+    display: none;
+  }
+  .landing #ideas {
+    gap: 5px;
+  }
+  #ideas button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .landing #sky {
+    object-fit: cover;
+    object-position: 68%;
+  }
+  #home {
+    font-size: 17px;
+  }
+  #status {
+    font-size: 11px;
+  }
+  .landing #status {
+    display: inline;
+    margin-right: 5px;
+  }
+  .top .tools button {
+    padding: 8px;
+  }
+  .doc h2 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 395px) {
+  .landing #status {
+    display: none;
+  }
+  .landing h1 {
+    font-size: 30px;
+  }
+  .landing h1 + p {
+    font-size: 12px;
+  }
+  #copy svg {
+    display: none;
+  }
+}

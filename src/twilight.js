@@ -1,5 +1,5 @@
 // Seeded silhouettes keep the screen and the exported cover identical.
-export function twilight(c) {
+export function twilight(c, backdrop = false) {
   let seed = 2481;
   function rand() {
     seed = (seed * 16807) % 2147483647;
@@ -145,6 +145,7 @@ export function twilight(c) {
   g.addColorStop(1, "#251e4200");
   c.fillStyle = g;
   c.fillRect(0, 0, 1280, 720);
+  if (backdrop) return;
   c.strokeStyle = "#ffffff4d";
   c.lineWidth = 1.5;
   c.beginPath();

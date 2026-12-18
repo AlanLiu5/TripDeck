@@ -1,5 +1,7 @@
+import { twilight } from "./twilight.js";
 import {
   createIcons,
+  Send,
   Orbit,
   Lightbulb,
   Layers,
@@ -14,12 +16,21 @@ import {
   Sparkles,
   X,
 } from "lucide";
-import { check, sample, example, fields, labels, plain } from "./plan.js";
+import {
+  check,
+  limits,
+  sample,
+  example,
+  fields,
+  labels,
+  plain,
+} from "./plan.js";
 import { connect, runDirect } from "./anna.js";
 import { slide, titles, pad, themes } from "./slides.js";
 import { download } from "./export.js";
 createIcons({
   icons: {
+    Send,
     Orbit,
     Lightbulb,
     Layers,
@@ -133,7 +144,9 @@ function draw() {
   show(index);
   $("undo").disabled = busy || !past.length;
   try {
-    sessionStorage.setItem(cacheKey, JSON.stringify({ plan, theme }));
+    if (plan !== sample)
+      sessionStorage.setItem(cacheKey, JSON.stringify({ plan, theme }));
+    else sessionStorage.removeItem(cacheKey);
   } catch {
     /* Keep the in-memory deck usable. */
   }
@@ -155,7 +168,12 @@ $("next").onclick = $("forward").onclick = () => show(index + 1);
 $("play").onclick = $("page").onclick = () => $("viewer").showModal();
 $("exit").onclick = () => $("viewer").close();
 document.addEventListener("keydown", (e) => {
-  if ($("dialog").open || e.target.matches("textarea,input")) return;
+  if (
+    document.body.classList.contains("landing") ||
+    $("dialog").open ||
+    e.target.matches("textarea,input")
+  )
+    return;
   if (e.key === "ArrowLeft") show(index - 1);
   if (e.key === "ArrowRight") show(index + 1);
   if (e.key === "Escape") menu(false);
@@ -226,20 +244,17 @@ $("edit").onclick = () => {
     );
   }
   if (index === 0) {
-    add("主标题", draft, "title", 16);
-    add("副标题", draft, "subtitle", 44);
+    add("主标题", draft, "title", 36);
+    add("副标题", draft, "subtitle", 140);
   } else if (index === 1)
     draft.days.forEach((d, i) => {
-      add("D" + (i + 1) + " 城市", d, 0, 12);
-      add("主题", d, 1, 18);
+      add("D" + (i + 1) + " 城市", d, 0, limits[0]);
+      add("主题", d, 1, limits[1]);
     });
   else if (index === slides.length - 1) {
     labels.forEach((l, i) => add(l + "（元）", draft.costs, i, 99999999));
-    add("备注", draft, "tips", 100);
-  } else
-    fields.forEach((l, j) =>
-      add(l, draft.days[index - 2], j, [12, 18, 65, 65, 65, 52][j]),
-    );
+    add("备注", draft, "tips", 260);
+  } else fields.forEach((l, j) => add(l, draft.days[index - 2], j, limits[j]));
   if (index < 2 || index === slides.length - 1) {
     add("人数", draft, "people", 99);
     add("总预算（元）", draft, "budget", 99999999);
@@ -262,7 +277,47 @@ $("edit").onclick = () => {
 };
 const prompt = $("prompt"),
   adjust = "把第二天改成适合雨天的室内行程，其他安排保留。";
-const drafts = [example, ""];
+const drafts = ["", ""];
+const sky = $("sky").getContext("2d");
+sky.scale(1.5, 1.5);
+twilight(sky, true);
+const ideas = [
+  "两个人秋天去京都赏枫 4 天，预算 9000 元，喜欢寺院、抹茶和安静的小巷。",
+  "两个人从墨尔本出发去悉尼玩3天，预算一共人民币8000元，想看歌剧院和海边，行程轻松。",
+  "一个人去巴黎玩 5 天，预算 12000 元，想逛美术馆、书店和当地市集。",
+];
+Array.from($("ideas").children).forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      prompt.value = ideas[i];
+      prompt.oninput();
+      prompt.focus();
+    }),
+);
+function enterEditor() {
+  document.body.classList.remove("landing");
+  $("resume").textContent = "继续编辑";
+  show(index);
+  window.scrollTo(0, 0);
+}
+$("resume").onclick = () => {
+  enterEditor();
+  switchMode(1);
+};
+$("home").onclick = () => {
+  if (busy) return;
+  document.body.classList.add("landing");
+  switchMode(0);
+  $("notice").textContent = anna
+    ? "支持 1–14 天 · 金额按人民币估算"
+    : "本地预览 · 可通过右上角查看示例";
+  window.scrollTo(0, 0);
+  prompt.focus({ preventScroll: true });
+};
+let ticker, cancelWait;
+document
+  .querySelectorAll(".cancel")
+  .forEach((b) => (b.onclick = () => cancelWait?.()));
 prompt.onkeydown = (e) => {
   if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
@@ -291,12 +346,31 @@ function switchMode(j) {
 tabs.forEach((el, j) => (el.onclick = () => switchMode(j)));
 function lock(v) {
   busy = v;
-  $("loading").hidden = !v;
+  const landing = document.body.classList.contains("landing");
+  $("loading").hidden = !v || landing;
+  $("journey").hidden = !v || !landing;
+  $("resume").disabled = v;
+  clearInterval(ticker);
+  if (v && landing) {
+    const t = Date.now();
+    const tick = () =>
+      ($("elapsed").textContent =
+        "Anna 正在生成行程与预算 · " +
+        Math.floor((Date.now() - t) / 1000) +
+        " 秒");
+    tick();
+    ticker = setInterval(tick, 1000);
+  }
 
   $("undo").disabled = v || !past.length;
-  [prompt, ...tabs, $("example"), $("edit"), $("generate")].forEach(
-    (el) => (el.disabled = v),
-  );
+  [
+    prompt,
+    ...tabs,
+    ...$("ideas").children,
+    $("example"),
+    $("edit"),
+    $("generate"),
+  ].forEach((el) => (el.disabled = v));
 }
 $("generate").onclick = async () => {
   if (busy) return;
@@ -306,6 +380,7 @@ $("generate").onclick = async () => {
     return;
   }
   if (!prompt.value.trim()) {
+    $("notice").textContent = "请先填写旅行需求，或选择下方的灵感示例。";
     prompt.focus();
     return;
   }
@@ -318,6 +393,9 @@ $("generate").onclick = async () => {
     mock = false;
   try {
     const result = await Promise.race([
+      new Promise((resolve) => {
+        cancelWait = () => resolve(null);
+      }),
       runDirect(anna, request, (model) => {
         mock = model === "mock";
       }),
@@ -329,23 +407,32 @@ $("generate").onclick = async () => {
           )),
       ),
     ]);
+    if (result === null) {
+      $("notice").textContent = "已停止等待。Anna 可能仍会完成本次请求。";
+      return;
+    }
     remember();
     plan = result;
     index = 0;
     draw();
+    enterEditor();
+    if (matchMedia("(max-width:790px)").matches)
+      $("page").scrollIntoView({ block: "center" });
     $("origin").textContent = mock ? "模拟结果" : "Anna AI 生成";
-    $("notice").textContent = "已生成。费用为估算，出行前请核实。";
+    $("notice").textContent = "已生成。费用为估算，请核实交通与开放时间。";
     drafts[1] = "";
     switchMode(1);
   } catch (err) {
     $("notice").textContent =
       "生成失败，原稿已保留。" + String(err.message || err).slice(0, 180);
   } finally {
+    cancelWait = null;
     clearTimeout(timeout);
     lock(false);
   }
 };
 restore();
+if (plan !== sample) $("resume").textContent = "继续编辑";
 switchMode(0);
 draw();
 async function start() {

@@ -58,34 +58,115 @@ export const money = (n) => "¥" + n.toLocaleString("zh-CN");
 export const stats = (p) =>
   p.days.length + " 天  /  " + p.people + " 人  /  预算 " + money(p.budget);
 export const heading = (d) => d[0] + " · " + d[1];
+export const limits = [30, 42, 180, 180, 180, 140];
 export function check(p) {
   const str = (v, n) => typeof v === "string" && v.trim() && v.length <= n;
   const num = (v, max = 99999999) =>
     Number.isSafeInteger(v) && v >= 0 && v <= max;
+  if (!str(p?.title, 36) || !str(p.subtitle, 140))
+    throw Error("请检查标题（最多 36 字）及路线副标题（最多 140 字）。");
+  if (!str(p.tips, 260)) throw Error("预算备注须为 1–260 字。");
+  if (!num(p.people, 99) || !p.people)
+    throw Error("请指定 1–99 人的出行人数。");
+  if (!num(p.budget) || !p.budget)
+    throw Error("总预算应为正整数，请用人民币元填写。");
   if (
-    !str(p?.title, 16) ||
-    !str(p.subtitle, 44) ||
-    !str(p.tips, 100) ||
-    !num(p.people, 99) ||
-    !p.people ||
-    !num(p.budget) ||
-    !p.budget ||
     !Array.isArray(p.costs) ||
     p.costs.length !== 5 ||
-    !p.costs.every((v) => num(v)) ||
-    !Array.isArray(p.days) ||
-    !p.days.length ||
-    p.days.length > 14 ||
-    !p.days.every(
-      (d) =>
-        Array.isArray(d) &&
-        d.length === 6 &&
-        d.every((v, i) => str(v, [12, 18, 65, 65, 65, 52][i])),
-    )
+    !p.costs.every((v) => num(v))
   )
-    throw Error("行程数据不完整或文字过长，请精简需求后重试。");
+    throw Error("请检查五项费用，金额须为非负整数。");
+  if (!Array.isArray(p.days) || !p.days.length || p.days.length > 14)
+    throw Error("行程须为 1–14 天。");
+  p.days.forEach((d, i) => {
+    if (!Array.isArray(d) || d.length !== 6)
+      throw Error("第 " + (i + 1) + " 天的安排不完整。");
+    fields.forEach((f, j) => {
+      if (!str(d[j], limits[j]))
+        throw Error(
+          "第 " + (i + 1) + " 天的" + f + "须为 1–" + limits[j] + " 字。",
+        );
+    });
+  });
   return p;
 }
+// Accept common equivalent LLM shapes without inventing any missing activity or price.
+function clean(v) {
+  return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : v;
+}
+function amount(v) {
+  if (typeof v !== "string") return v;
+  const value = v
+    .trim()
+    .replace(/^(?:CNY|RMB|[¥￥])\s*/i, "")
+    .replace(/\s*元$/, "");
+  return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.0+)?$/.test(value)
+    ? Number(value.replaceAll(",", ""))
+    : v;
+}
+const dayKeys = [
+  ["city", "城市"],
+  ["title", "theme", "主题", "当日主题"],
+  ["morning", "上午"],
+  ["afternoon", "下午"],
+  ["evening", "night", "晚上"],
+  ["tip", "tips", "note", "交通或住宿提示", "出行提示"],
+];
+function normalizeDay(d, i) {
+  if (
+    Array.isArray(d) &&
+    d.length === 7 &&
+    [String(i + 1), "day" + (i + 1), "第" + (i + 1) + "天"].includes(
+      String(d[0]).toLowerCase().replace(/\s/g, ""),
+    )
+  )
+    d = d.slice(1);
+  if (!Array.isArray(d) && d && typeof d === "object")
+    d = dayKeys.map((keys) => keys.map((k) => d[k]).find(Boolean));
+  if (!Array.isArray(d) || d.length < 5 || d.length > 6)
+    throw Error("第 " + (i + 1) + " 天的安排格式异常，请重新生成。");
+  const result = d.map(clean);
+  if (!result[5]) result[5] = "出发前请确认当日交通和开放时间。";
+  return result;
+}
+function normalize(p) {
+  if (!p || typeof p !== "object") throw Error("未收到有效的旅行方案。");
+  const rawDays = p.days ?? p.itinerary;
+  if (!Array.isArray(rawDays) || !rawDays.length || rawDays.length > 14)
+    throw Error("请提供 1–14 天的行程需求。");
+  const days = rawDays.map(normalizeDay);
+  let costs = p.costs;
+  if (costs && !Array.isArray(costs) && typeof costs === "object")
+    costs = [
+      ["transport", "transportation"],
+      ["accommodation", "hotel"],
+      ["food", "meals"],
+      ["tickets", "attractions"],
+      ["other", "others"],
+    ].map(
+      (keys, i) =>
+        costs[labels[i]] ?? keys.map((k) => costs[k]).find((x) => x != null),
+    );
+  if (!Array.isArray(costs) || costs.length !== 5)
+    throw Error("缺少完整的五项费用估算，请重新生成。");
+  const people =
+    typeof p.people === "string"
+      ? Number(p.people.replace(/\s*人$/, ""))
+      : p.people;
+  return {
+    title: clean(p.title),
+    subtitle:
+      clean(p.subtitle) || [...new Set(days.map((d) => d[0]))].join(" · "),
+    budget: amount(p.budget),
+    people,
+    days,
+    costs: costs.map(amount),
+    tips:
+      clean(Array.isArray(p.tips) ? p.tips.join(" ") : p.tips) ||
+      "费用仅供参考，请在预订前核对价格。",
+  };
+}
+
 export function parseReply(r) {
   if (r.stopReason === "maxTokens")
     throw Error("输出被截断，请缩短行程后重试。");
@@ -107,7 +188,7 @@ export function parseReply(r) {
     throw Error("未收到有效行程，请补充目的地、人数和天数。");
   }
   if (typeof p?.error === "string") throw Error(p.error.slice(0, 120));
-  return check(p);
+  return check(normalize(p));
 }
 export function plain(p) {
   return [

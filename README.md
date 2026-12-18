@@ -2,6 +2,8 @@
 
 在 Anna 中用自然语言生成 1–14 天的旅行演示文稿。每次生成或调整调用一次 Anna LLM，编辑文字、切换主题和导出均由浏览器完成。无需第三方模型密钥。
 
+![TripDeck 首页](docs/home.png)
+
 ![TripDeck 编辑器](docs/studio.png)
 
 ## Anna 应用
@@ -21,10 +23,10 @@ npm run validate -- --strict
 npm test
 ```
 
-- `npm run dev` 启动纯网页预览。可编辑示例和导出，AI 功能仅在 Anna 环境可用。
+- `npm run dev` 启动纯网页预览。可从首页右上角查看示例、编辑和导出，AI 功能仅在 Anna 环境可用。
 - `npm run mock` 在 http://localhost:5182 打开 Anna 模拟环境。固定返回关西五日行程，不能用于验证模型效果。
 - 首次登录运行 `npx anna-app login --host https://staging.anna.partners`，使用官方网页确认设备码。首次注册应用需要开发者 handle。
-- `npm run anna` 在 http://localhost:5181 打开连接账号的 Anna 开发环境。请先确认当前 CLI 账号为 staging。改动源码后需重新构建。使用固定英文 slug 避免中文目录名导致 iframe 返回 404。
+- `npm run anna` 在 http://127.0.0.1:5181 打开连接账号的纯净首页，http://127.0.0.1:5181/dashboard 保留调试工具。请先确认当前 CLI 账号为 staging。改动源码后需重新构建。使用固定英文 slug 避免中文目录名导致 iframe 返回 404。
 
 ## 演示路径
 
@@ -38,7 +40,7 @@ npm test
 - src/anna.js 使用 Anna SDK 的 llm.complete。src/plan.js 验证字段、字数和预算。src/slides.js 共用页面布局。src/export.js 导出文件。
 - PPTX 为可编辑文字叠加插画背景，字体替换可能影响排版。PDF 为图像型幻灯片。Word 是可编辑文字行程。复制被浏览器限制时提供手动复制。
 - 费用是人民币估算，未接入实时票价、地图或预订服务。支持撤销最近十次行程修改，在允许会话存储时可恢复同一标签页的草稿。关闭前请导出。
-- 自动测试需要 Google Chrome。运行 npm run preview 后执行 node tests/browser.mjs，或启动模拟服务后执行 node tests/browser.mjs mock。真实测试 node tests/browser.mjs real 会向当前登录的 Anna 账号发起一次模型请求，可能消耗额度。结果保存在 test-output，默认不提交。
+- 自动测试需要 Google Chrome。运行 npm run preview 后执行 node tests/browser.mjs，或启动模拟服务后执行 node tests/browser.mjs mock。真实测试 node tests/browser.mjs real 会向当前登录的 Anna 账号发起新建和修改两次模型请求，可能消耗额度。结果保存在 test-output，默认不提交。
 - bundle 由 npm run build 生成，不提交构建产物。发布前单独核对 staging 账号、应用名称和版本，测试不等同于上线。
 
 ## 上游与许可

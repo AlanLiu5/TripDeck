@@ -22,7 +22,29 @@ try {
   );
   const ui = host ? page.frameLocator("iframe#app") : page;
   const get = (id) => ui.locator("#" + id);
-  await get("page").waitFor({ timeout: 10000 });
+  await get("prompt").waitFor({ timeout: 10000 });
+  assert(!(await get("page").isVisible()));
+  if (host) assert(!(await page.locator("header").isVisible()));
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 810 });
+    await page.waitForTimeout(600);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    assert(
+      await get("prompt").evaluate(
+        (e) =>
+          e.ownerDocument.documentElement.scrollWidth <=
+          e.ownerDocument.defaultView.innerWidth,
+      ),
+    );
+    await page.screenshot({
+      path: "test-output/" + mode + "-home-" + width + ".png",
+    });
+  }
+  await get("example").click();
   if (host) {
     await get("status")
       .filter({ hasText: "已连接" })
@@ -32,6 +54,8 @@ try {
         "两个人从墨尔本出发去悉尼玩3天，预算一共人民币8000元，想看歌剧院和海边，行程轻松。",
       );
     await get("generate").click();
+    await page.waitForTimeout(500);
+    console.log("after click", await get("notice").textContent());
     await get("notice")
       .filter({ hasText: /已生成|失败/ })
       .waitFor({ timeout: 140000 });
@@ -41,6 +65,20 @@ try {
       mode === "mock" ? "模拟结果" : "Anna AI 生成",
     );
     console.log(await get("title").textContent());
+    if (mode === "real") {
+      await get("prompt").fill(
+        "把第二天改成适合雨天的室内行程，其他安排保留。",
+      );
+      await get("generate").click();
+      await get("notice")
+        .filter({ hasText: /已生成|失败/ })
+        .waitFor({ timeout: 140000 });
+      console.log("adjust:", await get("notice").textContent());
+      assert.match(await get("notice").textContent(), /已生成/);
+      await ui.locator("#strip button").nth(3).click();
+      await get("page").screenshot({ path: "test-output/real-rain.png" });
+      await ui.locator("#strip button").first().click();
+    }
     await get("page").screenshot({
       path: "test-output/" + mode + "-cover.png",
     });
@@ -55,6 +93,7 @@ try {
     if (mode === "mock")
       assert.equal(await get("title").textContent(), "关西五日假期");
   } else {
+    await get("resume").click();
     await page.screenshot({ path: "test-output/home.png" });
     await get("next").click();
     await get("next").click();
@@ -70,6 +109,7 @@ try {
     await ui.locator("#inputs input").nth(1).fill("鸭川漫步");
     await get("save").click();
     await page.reload();
+    await get("resume").click();
     await get("origin").filter({ hasText: "本次会话草稿" }).waitFor();
     await get("next").click();
     await get("next").click();

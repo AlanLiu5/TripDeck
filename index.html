@@ -7,13 +7,15 @@
     <title>旅绘 TripDeck · AI 旅行演示文稿</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
-  <body>
+  <body class="landing">
+    <canvas id="sky" width="1920" height="1080" aria-hidden="true"></canvas>
     <header>
-      <div class="brand">
+      <button id="home" class="brand" aria-label="返回首页">
         <img src="./src/mark.svg" alt="" />TripDeck <small>旅绘</small>
-      </div>
+      </button>
       <div class="tools">
         <span id="status">正在连接</span>
+        <button id="resume" class="homeOnly">查看示例</button>
         <button id="copy"><i data-lucide="copy"></i>复制行程</button>
         <div class="menu">
           <button id="export" class="primary" aria-expanded="false">
@@ -35,21 +37,28 @@
         <div id="tabs">
           <button class="active">新建行程</button><button>调整当前行程</button>
         </div>
-        <div class="prompt">
-          <textarea
-            aria-label="旅行需求"
-            id="prompt"
-            maxlength="1200"
-          ></textarea>
-          <div class="row">
-            <button id="example">
-              <i data-lucide="lightbulb"></i> 填入示例</button
-            ><small id="length"></small>
+        <div class="composer">
+          <div class="prompt">
+            <textarea
+              aria-label="旅行需求"
+              id="prompt"
+              maxlength="1200"
+            ></textarea>
+            <div class="row">
+              <button id="example">
+                <i data-lucide="lightbulb"></i> 填入示例</button
+              ><small id="length"></small>
+            </div>
           </div>
+          <button id="generate" class="primary">
+            <i data-lucide="sparkles"></i><span>生成旅行 PPT</span
+            ><kbd>⌘ ↵</kbd>
+          </button>
         </div>
-        <button id="generate" class="primary">
-          <i data-lucide="sparkles"></i><span>生成旅行 PPT</span><kbd>⌘ ↵</kbd>
-        </button>
+        <div id="ideas" class="homeOnly">
+          <button>京都赏枫</button><button>悉尼海岸</button
+          ><button>巴黎艺术之旅</button>
+        </div>
         <p id="notice" role="status"></p>
         <hr />
         <div class="row">
@@ -84,7 +93,9 @@
         <div class="stage">
           <img id="page" alt="演示文稿预览" />
           <div id="loading" hidden>
-            <i data-lucide="orbit"></i> 正在编排行程…
+            <i data-lucide="orbit"></i> 正在编排行程…<button class="cancel">
+              停止等待
+            </button>
           </div>
         </div>
         <div class="row nav">
@@ -103,6 +114,12 @@
         <div id="strip"></div>
       </section>
     </main>
+    <div id="journey" hidden role="status">
+      <div class="flight"><i data-lucide="send"></i></div>
+      <strong>正在规划你的旅程</strong>
+      <p id="elapsed"></p>
+      <button class="cancel">停止等待</button>
+    </div>
     <dialog id="dialog">
       <form id="form">
         <div class="row">

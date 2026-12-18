@@ -2,7 +2,7 @@
   "slug": "tripdeck-lyk",
   "name": "旅绘 TripDeck",
   "logo_file": "logo.png",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "productivity",
   "tagline": "用一句话制作可编辑的旅行 PPT",
   "description": "输入目的地、天数、预算和偏好，用 Anna AI 生成每日路线与费用估算。逐页预览和修改，切换插画主题，导出 PPTX、PDF、Word 或复制行程。"
