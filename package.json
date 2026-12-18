@@ -8,8 +8,8 @@
     "build": "vite build --base=./ --outDir bundle",
     "validate": "anna-app validate",
     "test": "node --test tests/*.test.js",
-    "anna": "PATH=\"$PWD/.tools/bin:$PATH\" anna-app dev --slug tripdeck-lyk --llm-app-slug tripdeck-lyk --port 5181",
-    "mock": "PATH=\"$PWD/.tools/bin:$PATH\" anna-app dev --slug tripdeck-lyk --port 5182 --mock-llm tests/response.jsonl",
+    "anna": "PATH=\"$PWD/.tools/bin:$PATH\" node --require ./scripts/loopback.cjs ./node_modules/.bin/anna-app dev --slug tripdeck-lyk --llm-app-slug tripdeck-lyk --port 5181",
+    "mock": "PATH=\"$PWD/.tools/bin:$PATH\" node --require ./scripts/loopback.cjs ./node_modules/.bin/anna-app dev --slug tripdeck-lyk --port 5182 --mock-llm tests/response.jsonl",
     "preview": "vite preview --outDir bundle --host 127.0.0.1"
   },
   "dependencies": {
